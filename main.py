@@ -73,14 +73,23 @@ def main():
     for e in edges:
         u = (e >> 16) & 65535
         v = e & 65535
+        # Path halving with the parent cached in a local: same assignments
+        # and same root as parent[parent[ru]] form, but two fewer list
+        # lookups per halving step (this loop runs for every edge).
         ru = u
-        while parent[ru] != ru:
-            parent[ru] = parent[parent[ru]]
-            ru = parent[ru]
+        pu = parent[ru]
+        while pu != ru:
+            gpu = parent[pu]
+            parent[ru] = gpu
+            ru = gpu
+            pu = parent[ru]
         rv = v
-        while parent[rv] != rv:
-            parent[rv] = parent[parent[rv]]
-            rv = parent[rv]
+        pv = parent[rv]
+        while pv != rv:
+            gpv = parent[pv]
+            parent[rv] = gpv
+            rv = gpv
+            pv = parent[rv]
         if ru != rv:
             if size[ru] < size[rv]:
                 ru, rv = rv, ru
